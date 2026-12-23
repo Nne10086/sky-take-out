@@ -1,6 +1,7 @@
 package com.sky.controller.admin;
 
 import com.sky.constant.JwtClaimsConstant;
+import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.entity.Employee;
 import com.sky.properties.JwtProperties;
@@ -8,6 +9,8 @@ import com.sky.result.Result;
 import com.sky.service.EmployeeService;
 import com.sky.utils.JwtUtil;
 import com.sky.vo.EmployeeLoginVO;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,11 +22,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 员工管理
+ * 员工管理（调用EmployeeServiceImpl中的方法）
  */
 @RestController
 @RequestMapping("/admin/employee")
 @Slf4j
+@Api(tags = "员工相关接口")  //Swagger注解，说明这个类是员工相关接口
 public class EmployeeController {
 
     @Autowired
@@ -37,8 +41,9 @@ public class EmployeeController {
      * @param employeeLoginDTO
      * @return
      */
+    @ApiOperation(value = "员工登录")  //Swagger注解，说明这个方法是员工登录接口
     @PostMapping("/login")
-    public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {
+    public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {  //前端传来的账号密码的dto对象（requestbody把账号密码包装成EmployeeLoginDTO对象）
         log.info("员工登录：{}", employeeLoginDTO);
 
         Employee employee = employeeService.login(employeeLoginDTO);
@@ -67,8 +72,21 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/logout")
+    @ApiOperation(("员工退出"))
     public Result<String> logout() {
         return Result.success();
+    }
+
+
+    /**
+     * 新增员工
+     */
+    @PostMapping  //路径就是类标注的路径，不用加
+    @ApiOperation("新增员工")  //表示这个接口用于新增员工
+    public Result save(@RequestBody EmployeeDTO employeeDTO){  //用于将前端发来对的新增员工信息包装成EmployeeDTO对象
+        log.info("新增员工： {}" , employeeDTO);  //log.info是打印日志，{}表示占位符，填充后面的employeeDTO对象
+        employeeService.save(employeeDTO);  //调用EmployeeService中的方法实现
+        return Result.success();  //表示返回成功
     }
 
 }
